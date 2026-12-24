@@ -4,11 +4,11 @@ import ArtistView from "components/artists/artistView";
 import { getArtist } from "../../../graphql/artists";
 
 interface ViewArtistProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export default async function ViewArtist(props: ViewArtistProps) {
-  const id = props.params.id;
+  const id = (await props.params).id;
   const artistData = await getArtistFor(id);
 
   if (!artistData) return null;

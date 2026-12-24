@@ -1,12 +1,14 @@
 "use client";
 
+import React from "react";
 import { SignIn } from "@clerk/clerk-react";
 
 type LoginProps = {
-  searchParams: { redirectUrl?: string };
+  searchParams: Promise<{ redirectUrl?: string }>;
 };
 
-export default function Login({ searchParams: { redirectUrl } }: LoginProps) {
+export default function Login({ searchParams }: LoginProps) {
+  const { redirectUrl } = React.use(searchParams);
   let withRedirect = "/process-auth";
   if (redirectUrl) {
     withRedirect += `?redirectUrl=${redirectUrl}`;

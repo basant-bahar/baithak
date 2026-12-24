@@ -6,8 +6,8 @@ function onEscapeKeyPress(fn: Function) {
 }
 
 export function useDropdown<T extends HTMLElement>(): [
-  RefObject<T>,
-  RefObject<T>,
+  RefObject<T | null>,
+  RefObject<T | null>,
   boolean,
   () => void
 ] {

@@ -11,11 +11,11 @@ import { SSR_PAGES } from "utils/ssrPages";
 import { revalidateSSRPages } from "utils/revalidateSSRPage";
 
 interface EditVenueProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export default function EditVenue(props: EditVenueProps) {
-  const id = props.params.id;
+  const id = React.use(props.params).id;
 
   return id === "new" ? <CreateVenue /> : <UpdateVenue id={id} />;
 }

@@ -8,11 +8,11 @@ import { SearchSubscriptionDocument, SubscriptionDetailsFragment } from "__gener
 import SubscriptionEditor from "components/subscriptions/subscriptionEditor";
 
 interface EditSubscriptionProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export default function EditSubscription(props: EditSubscriptionProps) {
-  const id = props.params.id;
+  const id = React.use(props.params).id;
 
   return id === "new" ? <CreateSubscription /> : <UpdateSubscription id={id} />;
 }

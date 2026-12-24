@@ -8,6 +8,9 @@ import { ssrApolloClient } from "../../apollo-client";
 import { concertsForCalendar } from "graphql/concert";
 import { getServerDateTime } from "utils";
 
+export const dynamic = "force-dynamic";
+
+
 export default async function Calendar() {
   const calendarConcertsData = await getConcertCalendarData();
   if (!calendarConcertsData) return null;

@@ -14,11 +14,11 @@ import { revalidateSSRPages } from "utils/revalidateSSRPage";
 import { SSR_PAGES } from "utils/ssrPages";
 
 interface EditConcertProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export default function EditConcert(props: EditConcertProps) {
-  const id = props.params.id;
+  const id = React.use(props.params).id;
 
   return <>{id === "new" ? <CreateConcert /> : <UpdateConcert id={id} />}</>;
 }

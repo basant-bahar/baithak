@@ -4,11 +4,11 @@ import { ssrApolloClient } from "../../apollo-client";
 import { getConcertView } from "graphql/concert";
 
 interface ViewConcertProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export default async function ViewConcert(props: ViewConcertProps) {
-  const id = props.params.id;
+  const id = (await props.params).id;
   const concert = await getConcertFor(id);
 
   if (!concert) return null;

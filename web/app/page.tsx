@@ -5,6 +5,9 @@ import { ssrApolloClient } from "./apollo-client";
 import { getServerDateTime } from "utils";
 import { Advisory, AdvisoryFooter } from "components/advisory";
 
+export const dynamic = "force-dynamic";
+
+
 export default async function Home() {
   const concertData = await getFrontPageConcert();
 

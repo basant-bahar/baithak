@@ -11,11 +11,11 @@ import { revalidateSSRPages } from "utils/revalidateSSRPage";
 import { SSR_PAGES } from "utils/ssrPages";
 
 interface EditArtistProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export default function EditArtist(props: EditArtistProps) {
-  const id = props.params.id;
+  const id = React.use(props.params).id;
 
   return id === "new" ? <CreateArtist /> : <UpdateArtist id={id} />;
 }

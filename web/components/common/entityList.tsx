@@ -10,7 +10,7 @@ type Entity<D> = { id: number } & D;
 
 type EntityListProps<D> = {
   entityInfo: EntityInfo<D>;
-  descFn: (details: D) => string | JSX.Element;
+  descFn: (details: D) => string | React.JSX.Element;
 };
 
 export class EntityInfo<D> {
@@ -20,7 +20,7 @@ export class EntityInfo<D> {
   searchQueryDocument: DocumentNode;
   deleteMutationDocument: DocumentNode;
   deleteRefetchQueries?: InternalRefetchQueryDescriptor[];
-  additionalButtons?: JSX.Element;
+  additionalButtons?: React.JSX.Element;
   showViewButton?: boolean;
 
   constructor(
@@ -30,7 +30,7 @@ export class EntityInfo<D> {
     searchQueryDocument: DocumentNode,
     deleteMutationDocument: DocumentNode,
     deleteRefetchQueries?: InternalRefetchQueryDescriptor[],
-    additionalButtons?: JSX.Element,
+    additionalButtons?: React.JSX.Element,
     showViewButton?: boolean
   ) {
     this.singularName = singularName;

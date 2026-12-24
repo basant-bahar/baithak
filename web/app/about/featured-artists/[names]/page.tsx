@@ -8,11 +8,11 @@ import { ORGANIZATION_NAME } from "utils";
 import { artistBasicInfo } from "graphql/concert";
 
 interface FeaturedArtistsProps {
-  params: { names: string };
+  params: Promise<{ names: string }>;
 }
 
 export default async function FeaturedArtists(props: FeaturedArtistsProps) {
-  const names = props.params.names;
+  const names = (await props.params).names;
   const artistsData = await getArtistsByNameData(names);
 
   if (!artistsData) return null;

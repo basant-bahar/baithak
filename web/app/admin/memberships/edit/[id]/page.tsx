@@ -21,10 +21,10 @@ import MembershipEditor, { MemberAuthInfo } from "components/memberships/members
 import { createAuthUser } from "../../../../../graphql/users";
 
 interface MembershipProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 export default function Membership(props: MembershipProps) {
-  const id = props.params.id;
+  const id = React.use(props.params).id;
 
   return id === "new" ? <CreateMembership /> : <UpdateMembership id={id} />;
 }

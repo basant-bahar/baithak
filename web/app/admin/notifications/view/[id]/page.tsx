@@ -12,10 +12,11 @@ import {
 } from "../../../../../graphql/notifications";
 
 interface NotificationProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
-export default function ViewNotification({ params: { id } }: NotificationProps) {
+export default function ViewNotification({ params }: NotificationProps) {
+  const { id } = React.use(params);
   const { data, loading } = useQuery(getNotification, {
     variables: { id },
   });

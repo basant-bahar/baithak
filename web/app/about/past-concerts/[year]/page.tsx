@@ -8,11 +8,11 @@ import { ConcertCard } from "components/concert/concertCard";
 import { getServerDateTime } from "utils";
 
 interface PastConcertsProps {
-  params: { year: string };
+  params: Promise<{ year: string }>;
 }
 
 export default async function PastConcerts(props: PastConcertsProps) {
-  const selectedYear = parseInt(props.params.year);
+  const selectedYear = parseInt((await props.params).year);
   const firstAndLastConcert = await getFirstAndLastConcertDate();
   const pastConcertsData = await getPastConcertsByYear(selectedYear);
 

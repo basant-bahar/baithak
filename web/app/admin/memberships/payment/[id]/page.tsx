@@ -8,12 +8,12 @@ import { getServerDateOnly } from "utils";
 import { getMembership } from "graphql/memberships";
 
 interface PaymentInfoProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export default function PaymentAndInfo(props: PaymentInfoProps) {
   const router = useRouter();
-  const membershipId = props.params.id;
+  const membershipId = React.use(props.params).id;
   const [payments, setPayments] = useState<any[]>([]);
   const [payment, setPayment] = useState<any>({
     date: getServerDateOnly(new Date()),

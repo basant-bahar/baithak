@@ -9,11 +9,11 @@ import { AuthUserDetailsFragment } from "__generated__/graphql";
 import AuthUserEditor from "./AuthUserEditor";
 
 interface EditUserProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export default function EditUser(props: EditUserProps) {
-  const id = props.params.id;
+  const id = React.use(props.params).id;
 
   return id === "new" ? <CreateUser /> : <UpdateUser id={id} />;
 }

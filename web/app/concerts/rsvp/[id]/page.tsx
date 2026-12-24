@@ -9,11 +9,11 @@ import { concertArtistInfo, concertDetails, getConcertView } from "graphql/conce
 import { getFragmentData } from "__generated__";
 
 interface ConcertsRsvpProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 const ConcertsRsvp = (props: ConcertsRsvpProps) => {
-  const id = props.params.id;
+  const id = React.use(props.params).id;
 
   let { data } = useQuery(getConcertView, {
     variables: { id },

@@ -14,11 +14,11 @@ import { NotificationCreationInput, NotificationDetailsFragment } from "__genera
 import NotificationEditor from "components/notifications/notificationsEditor";
 
 interface NotificationProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export default function Notification(props: NotificationProps) {
-  const id = props.params.id;
+  const id = React.use(props.params).id;
 
   return <>{id === "new" ? <CreateNotification /> : <UpdateNotification id={id} />}</>;
 }

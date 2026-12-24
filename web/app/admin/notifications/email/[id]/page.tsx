@@ -1,5 +1,6 @@
 "use client";
 
+import React from "react";
 import { useState } from "react";
 import { useMutation } from "@apollo/react-hooks";
 import { graphql } from "__generated__";
@@ -7,9 +8,10 @@ import { useRouter } from "next/navigation";
 import PageHeader from "components/common/pageHeader";
 
 interface EmailNotificationProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
-export default function EmailNotification({ params: { id } }: EmailNotificationProps) {
+export default function EmailNotification({ params }: EmailNotificationProps) {
+  const { id } = React.use(params);
   const router = useRouter();
   const [emailTo, setEmailTo] = useState("test");
   const groupOptions = [

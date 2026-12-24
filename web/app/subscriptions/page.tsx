@@ -8,11 +8,11 @@ import Verify from "components/subscriptions/verify";
 import { graphql } from "__generated__";
 
 interface SubscriptionProps {
-  searchParams: {
+  searchParams: Promise<{
     action?: string;
     email?: string;
     code?: string;
-  };
+  }>;
 }
 
 export default function Subscriptions(props: SubscriptionProps) {
@@ -25,12 +25,10 @@ export default function Subscriptions(props: SubscriptionProps) {
   const [initiateSubscribeMutation] = useMutation(initiateSubscribe);
   const [initiateUnsubscriptionMutation] = useMutation(initiateUnsubscribe);
 
-  const action = props.searchParams.action;
+  const { action, email: emailParam, code: codeParam } = React.use(props.searchParams);
   const isVerifySubscription = action === "subscribe";
   const isVerifyUnsubscribe = action === "unsubscribe";
   const verifyFunc = isVerifySubscription ? verifySubscribe : verifyUnsubscribe;
-  const emailParam = props.searchParams.email;
-  const codeParam = props.searchParams.code;
   const showVerify = (isVerifySubscription || isVerifyUnsubscribe) && emailParam && codeParam;
 
   const showEmailInput = !subscribeSuccessful && !unsubscribeSuccessful && !errorMessage && !action;
