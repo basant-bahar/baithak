@@ -15,7 +15,8 @@ import {
 } from "../../__generated__/graphql";
 import ConcertArtistsEditor from "./concertArtistsEditor";
 import { useAuth } from "@clerk/clerk-react";
-import { formatInTimeZone } from "date-fns-tz";
+import { fromZonedTime, toZonedTime } from "date-fns-tz";
+import ConcertDateTime from "./concertDateTime";
 
 type ConcertEditorProps = {
   concertId?: string;
@@ -41,8 +42,6 @@ const newConcert = {
   publish: true,
   mainArtists: [],
   accompanyingArtists: [],
-  startTime: getServerDateTime(new Date()),
-  endTime: getServerDateTime(new Date()),
 };
 
 export default function ConcertEditor(props: ConcertEditorProps) {
@@ -52,9 +51,13 @@ export default function ConcertEditor(props: ConcertEditorProps) {
   const venues = props.venues.map((v) => {
     return { ...getFragmentData(venueDetails, v), id: v.id };
   });
-  const [concertData, setConcertData] = useState(
-    concert ? concert : { ...newConcert, venue: { id: venues[0].id } }
-  );
+  const [concertData, setConcertData] = useState(() => {
+    if (concert) return concert;
+    const now = toZonedTime(new Date(), ORG_TIMEZONE);
+    now.setHours(17, 0, 0, 0);
+    const time = getServerDateTime(fromZonedTime(now, ORG_TIMEZONE));
+    return { ...newConcert, startTime: time, endTime: time, venue: { id: venues[0].id } };
+  });
   const [concertArtists, setConcertArtists] = useState<ConcertArtistEditInfo[]>(
     [...concertData.mainArtists, ...concertData.accompanyingArtists].map((artistData) => {
       const concertArtist = getFragmentData(concertArtistInfo, artistData);
@@ -101,10 +104,8 @@ export default function ConcertEditor(props: ConcertEditorProps) {
     });
   }
 
-  function changeStartDateTime(e: React.ChangeEvent<HTMLInputElement>) {
-    const date = new Date(Date.parse(e.target.value));
-    const endDate = new Date(Date.parse(e.target.value));
-    endDate.setHours(date.getHours() + 3);
+  function changeStartDateTime(date: Date) {
+    const endDate = new Date(date.getTime() + 3 * 60 * 60 * 1000);
     setConcertData({
       ...concertData,
       startTime: getServerDateTime(date),
@@ -112,8 +113,7 @@ export default function ConcertEditor(props: ConcertEditorProps) {
     });
   }
 
-  function changeEndDateTime(e: React.ChangeEvent<HTMLInputElement>) {
-    const date = new Date(Date.parse(e.target.value));
+  function changeEndDateTime(date: Date) {
     setConcertData({ ...concertData, endTime: getServerDateTime(date) });
   }
 
@@ -265,26 +265,18 @@ export default function ConcertEditor(props: ConcertEditorProps) {
               ))}
             </select>
           </div>
-          <div className="form-row">
-            <label className="form-label">Start date</label>
-            <input
-              className="simple-input"
-              type="datetime-local"
-              value={getDateTimeStr(concertData.startTime)}
-              step={15 * 60}
-              onChange={(date) => changeStartDateTime(date)}
-            />
-          </div>
-          <div className="form-row">
-            <label className="form-label">End date</label>
-            <input
-              className="simple-input"
-              type="datetime-local"
-              value={getDateTimeStr(concertData.endTime)}
-              step={15 * 60}
-              onChange={(date) => changeEndDateTime(date)}
-            />
-          </div>
+          <ConcertDateTime
+            label="Start"
+            value={concertData.startTime}
+            timeZone={ORG_TIMEZONE}
+            onChange={changeStartDateTime}
+          />
+          <ConcertDateTime
+            label="End"
+            value={concertData.endTime}
+            timeZone={ORG_TIMEZONE}
+            onChange={changeEndDateTime}
+          />
           <div className="form-row">
             <label className="form-label">Member price</label>
             <input
@@ -366,10 +358,4 @@ export default function ConcertEditor(props: ConcertEditorProps) {
       </PreviewContainer>
     </>
   );
-}
-
-// Convert the given date to a format compatible with html <input type = "datetime-local" ... />
-function getDateTimeStr(rawDate?: string): string {
-  const normalizedDate = rawDate ? rawDate + "Z" : new Date();
-  return formatInTimeZone(normalizedDate, ORG_TIMEZONE, "yyyy-MM-dd HH:mm");
 }
