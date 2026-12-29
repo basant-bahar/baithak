@@ -1,0 +1,12 @@
+[
+  { "title": "January Jugalbandi", "month": 1, "day": "Saturday", "time": "17:00" },
+  { "title": "Strings at Dusk", "month": 2, "day": "Friday", "time": "18:15" },
+  { "title": "Morning Ragas of Spring", "month": 3, "day": "Saturday", "time": "10:30" },
+  { "title": "Sunday Matinee", "month": 4, "day": "Sunday", "time": "14:15" },
+  { "title": "Evening of Thumri", "month": 5, "day": "Saturday", "time": "17:30" },
+  { "title": "Monsoon Melodies", "month": 7, "day": "Saturday", "time": "18:00" },
+  { "title": "An Evening of Khayal", "month": 8, "day": "Saturday", "time": "17:00" },
+  { "title": "Autumn Festival", "month": 10, "day": "Saturday", "time": "17:00" },
+  { "title": "Ragas by Moonlight", "month": 11, "day": "Friday", "time": "20:45" },
+  { "title": "Season Finale", "month": 12, "day": "Saturday", "time": "17:00" }
+]

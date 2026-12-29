@@ -1,0 +1,14 @@
+[
+  {"name": "Lotus Hall", "street": "1 Main St", "city": "Palo Alto", "zip": "94301"},
+  {"name": "Cedar Hall", "street": "2 Park Ave", "city": "San Jose", "zip": "95112"},
+  {"name": "Bay Hall", "street": "3 Park Ave", "city": "Oakland", "zip": "94612"},
+  {"name": "Oak Hall", "street": "4 Park Ave", "city": "Sunnyvale", "zip": "94086"},
+  {"name": "Hill Hall", "street": "5 Park Ave", "city": "Berkeley", "zip": "94704"},
+  {"name": "Pine Hall", "street": "6 Park Ave", "city": "Fremont", "zip": "94536"},
+  {"name": "Lake Hall", "street": "7 Park Ave", "city": "Mountain View", "zip": "94041"},
+  {"name": "Willow Hall", "street": "8 Park Ave", "city": "San Carlos", "zip": "94070"},
+  {"name": "Elm Hall", "street": "9 Park Ave", "city": "Milpitas", "zip": "95035"},
+  {"name": "Redwood Hall", "street": "10 Park Ave", "city": "Redwood City", "zip": "94063"},
+  {"name": "Ocean Hall", "street": "11 Park Ave", "city": "San Francisco", "zip": "94102"},
+  {"name": "Valley Hall", "street": "12 Park Ave", "city": "Santa Clara", "zip": "95050"}
+]

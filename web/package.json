@@ -10,7 +10,10 @@
     "start": "next start -p 3000",
     "lint": "next lint",
     "generate": "graphql-codegen",
-    "create-schema": "cd ../api && exo graphql schema -o ../web/schema.graphql"
+    "create-schema": "cd ../api && exo graphql schema -o ../web/schema.graphql",
+    "test": "npm run test:ui && npm run test:db",
+    "test:ui": "playwright test",
+    "test:db": "playwright test --config=playwright.db.config.ts"
   },
   "dependencies": {
     "@apollo/client": "^3.14.0",
@@ -37,6 +40,7 @@
     "@graphql-codegen/typed-document-node": "^5.0.9",
     "@graphql-codegen/typescript": "^4.0.9",
     "@graphql-codegen/typescript-operations": "^4.2.3",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/typography": "^0.5.13",
     "@types/node": "20.14.9",
     "@types/react": "^19",
@@ -46,6 +50,7 @@
     "autoprefixer": "^10.4.19",
     "eslint": "8.57.1",
     "eslint-config-next": "15.5.31",
+    "jose": "^6.3.1",
     "postcss": "^8.4.39",
     "tailwindcss": "^3.4.4",
     "typescript": "~5.9.3"
