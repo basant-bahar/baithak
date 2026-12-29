@@ -2,19 +2,13 @@
 
 import React from "react";
 import { SignIn } from "@clerk/clerk-react";
+import { useSearchParams } from "next/navigation";
 
-type LoginProps = {
-  searchParams: Promise<{ redirectUrl?: string }>;
-};
-
-export default function Login({ searchParams }: LoginProps) {
-  const { redirectUrl } = React.use(searchParams);
-  let withRedirect = "/process-auth";
-  if (redirectUrl) {
-    withRedirect += `?redirectUrl=${redirectUrl}`;
-  } else {
-    redirectUrl;
-  }
+export default function Login() {
+  const redirectUrl = useSearchParams().get("redirectUrl");
+  const withRedirect = redirectUrl
+    ? `/process-auth?redirectUrl=${encodeURIComponent(redirectUrl)}`
+    : "/process-auth";
 
   return (
     <div className="main-container flex justify-center p-16 max-xs:p-4">

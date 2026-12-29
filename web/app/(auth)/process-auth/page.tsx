@@ -1,5 +1,6 @@
 "use client";
 
+import { localRedirect } from "utils/redirect";
 import { useMutation } from "@apollo/client";
 import { useUser } from "@clerk/clerk-react";
 import { graphql } from "__generated__";
@@ -19,11 +20,7 @@ export default function AfterSignup() {
       if (!signupInProcess.current) {
         signupInProcess.current = true;
         await syncAuthUser();
-        if (redirectUrl) {
-          router.replace(redirectUrl);
-        } else {
-          router.replace("/");
-        }
+        router.replace(localRedirect(redirectUrl));
       }
     }
     if (isSignedIn && user) {
