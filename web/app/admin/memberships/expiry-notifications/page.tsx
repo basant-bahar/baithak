@@ -46,7 +46,7 @@ export default function MembershipExpiryNotifications() {
   }, [startDate, endDate, expiryNotifications]);
 
   function sendExpiryNotification(e: React.MouseEvent<HTMLButtonElement>) {
-    sendExpiryNotificationEmail({ variables: { fromDate: startDate, toDate: endDate } })
+    sendExpiryNotificationEmail({ variables: { fromDate: getDateOnlyStr(startDate), toDate: getDateOnlyStr(endDate) } })
       .then(() => {
         setError(false);
         router.back();

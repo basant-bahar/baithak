@@ -1,4 +1,4 @@
-import { formatInTimeZone } from "date-fns-tz";
+import { fromZonedTime, formatInTimeZone } from "date-fns-tz";
 
 export const ORGANIZATION_NAME = process.env.NEXT_PUBLIC_ORGANIZATION_NAME;
 const UPLOAD_URL_PORT_PART = process.env.NEXT_PUBLIC_UPLOAD_PORT
@@ -90,12 +90,7 @@ export function getServerDateTime(date: Date): string {
 }
 
 export function parseDateYYYYMMDD(dateStr: string) {
-  const [year, month, day] = dateStr.split("-");
-  const startDate = new Date();
-  startDate.setFullYear(parseInt(year));
-  startDate.setMonth(parseInt(month) - 1);
-  startDate.setDate(parseInt(day));
-  return startDate;
+  return fromZonedTime(dateStr + "T00:00:00", ORG_TIMEZONE);
 }
 
 export function getMembershipExpiryDate(expiry?: string, type?: string): string {
