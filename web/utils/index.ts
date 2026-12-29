@@ -1,4 +1,4 @@
-import { formatInTimeZone, getTimezoneOffset } from "date-fns-tz";
+import { formatInTimeZone } from "date-fns-tz";
 
 export const ORGANIZATION_NAME = process.env.NEXT_PUBLIC_ORGANIZATION_NAME;
 const UPLOAD_URL_PORT_PART = process.env.NEXT_PUBLIC_UPLOAD_PORT
@@ -25,20 +25,17 @@ const dateOptions: Intl.DateTimeFormatOptions = {
 
 export class LocalizedDate {
   private utcDate: Date;
-  private localDate: Date;
 
   constructor(date: Date) {
     this.utcDate = date;
-    const timezoneOffsetMillis = getTimezoneOffset(ORG_TIMEZONE, date);
-    this.localDate = new Date(this.utcDate.getTime() + timezoneOffsetMillis);
   }
 
   getHours() {
-    return this.localDate.getHours();
+    return Number(formatInTimeZone(this.utcDate, ORG_TIMEZONE, "H"));
   }
 
   getDay() {
-    return this.localDate.getDay();
+    return Number(formatInTimeZone(this.utcDate, ORG_TIMEZONE, "i")) % 7;
   }
 
   getDateDisplayString() {
