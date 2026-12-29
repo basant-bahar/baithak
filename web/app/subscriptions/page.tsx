@@ -1,21 +1,14 @@
 "use client";
 
 import { useMutation } from "@apollo/react-hooks";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import React, { useState } from "react";
 import PageHeader from "components/common/pageHeader";
 import Verify from "components/subscriptions/verify";
 import { graphql } from "__generated__";
 
-interface SubscriptionProps {
-  searchParams: Promise<{
-    action?: string;
-    email?: string;
-    code?: string;
-  }>;
-}
-
-export default function Subscriptions(props: SubscriptionProps) {
+export default function Subscriptions() {
+  const searchParams = useSearchParams();
   const confirmationMessage =
     "If this is a new subscription, you should receive a confirmation email. Please follow the instructions in it.";
   const [email, setEmail] = useState("");
@@ -25,7 +18,9 @@ export default function Subscriptions(props: SubscriptionProps) {
   const [initiateSubscribeMutation] = useMutation(initiateSubscribe);
   const [initiateUnsubscriptionMutation] = useMutation(initiateUnsubscribe);
 
-  const { action, email: emailParam, code: codeParam } = React.use(props.searchParams);
+  const action = searchParams.get("action");
+  const emailParam = searchParams.get("email");
+  const codeParam = searchParams.get("code");
   const isVerifySubscription = action === "subscribe";
   const isVerifyUnsubscribe = action === "unsubscribe";
   const verifyFunc = isVerifySubscription ? verifySubscribe : verifyUnsubscribe;
