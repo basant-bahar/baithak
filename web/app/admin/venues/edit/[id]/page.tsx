@@ -41,7 +41,7 @@ function UpdateVenue({ id }: UpdateVenueProps) {
         data: venue,
       },
     }).then(async (_) => {
-      await revalidateSSRPages(SSR_PAGES.HOME, SSR_PAGES.CONCERTS_CALENDAR, SSR_PAGES.VENUES_ID);
+      await revalidateSSRPages(SSR_PAGES.HOME, SSR_PAGES.CONCERTS_CALENDAR, SSR_PAGES.CONCERTS_ID);
       router.back();
     });
   };

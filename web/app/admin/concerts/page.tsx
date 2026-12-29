@@ -1,12 +1,13 @@
 "use client";
 
 import React from "react";
-import { LocalizedDate, getServerDateTime } from "utils";
+import { LocalizedDate } from "utils";
 import { ConcertDetailsFragment } from "__generated__/graphql";
 import EntityList, { EntityInfo } from "components/common/entityList";
-import { concertArtistInfo, concertsForCalendar, searchConcert } from "../../../graphql/concert";
+import { concertArtistInfo, searchConcert } from "../../../graphql/concert";
 import { getFragmentData, graphql } from "__generated__";
-import { endOfYear, startOfYear } from "date-fns";
+import { useApolloClient } from "@apollo/client";
+import { invalidateConcertLists, revalidateConcertPages } from "./cache";
 
 export default function ConcertList() {
   function descFn(concert: ConcertDetailsFragment) {
@@ -22,16 +23,7 @@ export default function ConcertList() {
     } (${artistStr}) on ${localizedDate.getMonthString()} ${localizedDate.getDateString()}, ${localizedDate.getYearString()} ${localizedDate.getTimeString()}`;
   }
 
-  const today = new Date();
-  const deleteRefetchQueries = [
-    {
-      query: concertsForCalendar,
-      variables: {
-        start: getServerDateTime(startOfYear(today)),
-        end: getServerDateTime(endOfYear(today)),
-      },
-    },
-  ];
+  const client = useApolloClient();
   return (
     <EntityList
       entityInfo={
@@ -40,10 +32,13 @@ export default function ConcertList() {
           "Concerts",
           "concerts",
           searchConcert,
-          deleteConcert,
-          deleteRefetchQueries
+          deleteConcert
         )
       }
+      onDeleted={async () => {
+        invalidateConcertLists(client.cache);
+        await revalidateConcertPages();
+      }}
       descFn={descFn}
     />
   );

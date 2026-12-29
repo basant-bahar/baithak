@@ -5,13 +5,9 @@ import { useRouter } from "next/navigation";
 import { useQuery, useMutation } from "@apollo/react-hooks";
 import { graphql } from "__generated__";
 import ConcertEditor from "components/concert/concertEditor";
-import { concertsForCalendar, searchConcert } from "../../../../../graphql/concert";
 import { searchVenues } from "../../../../../graphql/venues";
 import { ConcertCreationInput, ConcertDetailsFragment } from "__generated__/graphql";
-import { endOfYear, startOfYear } from "date-fns";
-import { getServerDateTime } from "utils";
-import { revalidateSSRPages } from "utils/revalidateSSRPage";
-import { SSR_PAGES } from "utils/ssrPages";
+import { invalidateConcertLists, revalidateConcertPages } from "../../cache";
 
 interface EditConcertProps {
   params: Promise<{ id: string }>;
@@ -37,35 +33,14 @@ function UpdateConcert({ id }: UpdateConcertProps) {
     variables: { search: "%" },
   });
   const { data: artistsData } = useQuery(getArtistsBasicInfo);
-  const [updateConcertMutation] = useMutation(updateConcert);
+  const [updateConcertMutation] = useMutation(updateConcert, {
+    update: invalidateConcertLists,
+  });
 
   const saveConcert = async (concertUpdateData: ConcertDetailsFragment) => {
-    const today = new Date();
-
-    updateConcertMutation({
-      variables: {
-        id,
-        data: concertUpdateData,
-      },
-      refetchQueries: [
-        { query: searchConcert, variables: { search: "%%" } },
-        {
-          query: concertsForCalendar,
-          variables: {
-            start: getServerDateTime(startOfYear(today)),
-            end: getServerDateTime(endOfYear(today)),
-          },
-        },
-      ],
-    }).then(async (_) => {
-      await revalidateSSRPages(
-        SSR_PAGES.HOME,
-        SSR_PAGES.CONCERTS_CALENDAR,
-        SSR_PAGES.PAST_CONCERTS,
-        SSR_PAGES.CONCERTS_ID
-      );
-      router.back();
-    });
+    await updateConcertMutation({ variables: { id, data: concertUpdateData } });
+    await revalidateConcertPages();
+    router.back();
   };
 
   if (!data || !venuesData || !artistsData || !data.concert) {
@@ -91,33 +66,13 @@ function CreateConcert() {
   });
   const { data: artistsData } = useQuery(getArtistsBasicInfo);
   const [addConcert] = useMutation(createConcert, {
-    refetchQueries: [{ query: searchConcert, variables: { search: "%%" } }],
+    update: invalidateConcertLists,
   });
 
-  const saveConcert = (concert: ConcertCreationInput) => {
-    const today = new Date();
-
-    addConcert({
-      variables: {
-        data: concert,
-      },
-      refetchQueries: [
-        {
-          query: concertsForCalendar,
-          variables: {
-            start: getServerDateTime(startOfYear(today)),
-            end: getServerDateTime(endOfYear(today)),
-          },
-        },
-      ],
-    }).then(async (_) => {
-      await revalidateSSRPages(
-        SSR_PAGES.HOME,
-        SSR_PAGES.CONCERTS_CALENDAR,
-        SSR_PAGES.PAST_CONCERTS
-      );
-      router.back();
-    });
+  const saveConcert = async (concert: ConcertCreationInput) => {
+    await addConcert({ variables: { data: concert } });
+    await revalidateConcertPages();
+    router.back();
   };
 
   if (!venuesData?.venues || !artistsData?.artists) {

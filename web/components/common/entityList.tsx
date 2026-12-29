@@ -10,6 +10,7 @@ type Entity<D> = { id: number } & D;
 
 type EntityListProps<D> = {
   entityInfo: EntityInfo<D>;
+  onDeleted?: () => Promise<void>;
   descFn: (details: D) => string | React.JSX.Element;
 };
 
@@ -83,6 +84,7 @@ export default function EntityList<D>(props: EntityListProps<D>) {
     await deleteMutation({
       variables: { id },
     });
+    await props.onDeleted?.();
   }
 
   function onSearchStrChange(e: React.ChangeEvent<HTMLInputElement>) {

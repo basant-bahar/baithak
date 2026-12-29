@@ -44,6 +44,8 @@ function UpdateArtist({ id }: UpdateArtistProps) {
       await revalidateSSRPages(
         SSR_PAGES.HOME,
         SSR_PAGES.CONCERTS_CALENDAR,
+        SSR_PAGES.CONCERTS_ID,
+        SSR_PAGES.PAST_CONCERTS,
         SSR_PAGES.FEATURED_ARTISTS,
         SSR_PAGES.ARTISTS_ID
       );
