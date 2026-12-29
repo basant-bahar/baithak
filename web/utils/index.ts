@@ -93,6 +93,17 @@ export function parseDateYYYYMMDD(dateStr: string) {
   return fromZonedTime(dateStr + "T00:00:00", ORG_TIMEZONE);
 }
 
+export function organizationYear(date = new Date()) {
+  return Number(formatInTimeZone(date, ORG_TIMEZONE, "yyyy"));
+}
+
+export function startOfOrganizationYear(year: number) {
+  const start = new Date(0);
+  start.setFullYear(year, 0, 1);
+  start.setHours(0, 0, 0, 0);
+  return fromZonedTime(start, ORG_TIMEZONE);
+}
+
 export function getMembershipExpiryDate(expiry?: string, type?: string): string {
   if (!expiry) return "Not paid";
   if (type === "Life") return "Never";

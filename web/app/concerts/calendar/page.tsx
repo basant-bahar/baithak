@@ -1,4 +1,3 @@
-import { endOfYear, startOfYear } from "date-fns";
 import React from "react";
 import PageHeader from "components/common/pageHeader";
 import { CalendarConcertCard } from "components/concert/calendarConcertCard";
@@ -6,7 +5,7 @@ import ConcertCarousel, { concertCalendarDetail } from "components/concert/conce
 import { getFragmentData } from "__generated__";
 import { ssrApolloClient } from "../../apollo-client";
 import { concertsForCalendar } from "graphql/concert";
-import { getServerDateTime } from "utils";
+import { getServerDateTime, organizationYear, startOfOrganizationYear } from "utils";
 
 export const dynamic = "force-dynamic";
 
@@ -32,13 +31,13 @@ export default async function Calendar() {
 }
 
 async function getConcertCalendarData() {
-  const today = new Date();
+  const year = organizationYear();
 
   const { data } = await ssrApolloClient.query({
     query: concertsForCalendar,
     variables: {
-      start: getServerDateTime(startOfYear(today)),
-      end: getServerDateTime(endOfYear(today)),
+      start: getServerDateTime(startOfOrganizationYear(year)),
+      end: getServerDateTime(new Date(startOfOrganizationYear(year + 1).getTime() - 1)),
     },
   });
   return data && data.concerts;

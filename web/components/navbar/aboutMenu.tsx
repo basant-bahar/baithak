@@ -1,4 +1,5 @@
 import React, { RefObject } from "react";
+import { organizationYear } from "utils";
 import Link from "next/link";
 import { useDropdown } from "./useDropdown";
 import SubNavArrow from "./subNavArrow";
@@ -48,7 +49,7 @@ interface AboutSubMenuProps {
   hideAbout: (e: React.MouseEvent) => void;
 }
 function AboutSubMenu({ hideAbout }: AboutSubMenuProps) {
-  const lastYear = new Date().getFullYear() - 1;
+  const lastYear = organizationYear() - 1;
 
   return (
     <>

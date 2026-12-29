@@ -1,18 +1,19 @@
 import React from "react";
 import Link from "next/link";
-import { startOfYear } from "date-fns";
+import { notFound } from "next/navigation";
 import PageHeader from "components/common/pageHeader";
 import { graphql, getFragmentData } from "__generated__";
 import { ssrApolloClient } from "../../../apollo-client";
 import { ConcertCard } from "components/concert/concertCard";
-import { getServerDateTime } from "utils";
+import { getServerDateTime, organizationYear, startOfOrganizationYear } from "utils";
 
 interface PastConcertsProps {
   params: Promise<{ year: string }>;
 }
 
 export default async function PastConcerts(props: PastConcertsProps) {
-  const selectedYear = parseInt((await props.params).year);
+  const selectedYear = Number((await props.params).year);
+  if (!Number.isInteger(selectedYear)) notFound();
   const firstAndLastConcert = await getFirstAndLastConcertDate();
   const pastConcertsData = await getPastConcertsByYear(selectedYear);
 
@@ -27,15 +28,15 @@ export default async function PastConcerts(props: PastConcertsProps) {
   }
 
   const renderTabs = () => {
-    const currentYear = new Date().getFullYear();
+    const currentYear = organizationYear();
 
     const startYear = Math.min(
-      new Date(new Date(firstAndLastConcert.firstConcert?.startTime + "Z")).getFullYear(),
+      firstAndLastConcert.firstConcert ? organizationYear(new Date(firstAndLastConcert.firstConcert.startTime + "Z")) : currentYear,
       currentYear
     );
 
     const endYear = Math.min(
-      new Date(new Date(firstAndLastConcert.lastConcert?.startTime + "Z")).getFullYear(),
+      firstAndLastConcert.lastConcert ? organizationYear(new Date(firstAndLastConcert.lastConcert.startTime + "Z")) : currentYear,
       currentYear
     );
 
@@ -127,8 +128,9 @@ const concertsBetweenDates = graphql(`
 `);
 
 async function getPastConcertsByYear(year: number) {
-  const startDate = startOfYear(new Date(year, 1));
-  const endDate = startOfYear(new Date(year + 1, 1));
+  const startDate = startOfOrganizationYear(year);
+  const endDate = startOfOrganizationYear(year + 1);
+  if (!Number.isFinite(startDate.getTime()) || !Number.isFinite(endDate.getTime())) notFound();
 
   const { data } = await ssrApolloClient.query({
     query: concertsBetweenDates,
