@@ -65,6 +65,45 @@ NEXT_PUBLIC_API_URL=http://localhost:9876/graphql npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Run the UI tests
+
+The Playwright suite checks every page and exercises common workflows such as creating a concert, submitting an RSVP, and managing mailing list preferences. It builds a temporary copy of the frontend on `127.0.0.1:3199` and uses a test Clerk identity and an in-memory GraphQL API. No live accounts, database, mail service or upload server are required.
+
+From a fresh checkout, use Node.js 24 and the Exograph CLI to prepare the schema and generated client.
+
+```bash
+cd web
+npm ci
+npm run create-schema
+npm run generate
+npx playwright install chromium --only-shell
+npm run test:ui
+```
+
+For subsequent runs, use `npm run test:ui` from `web`. Regenerate the schema and client after model changes. To run only the concert workflow tests with installed Google Chrome, use `PLAYWRIGHT_CHANNEL=chrome npm run test:ui -- concerts.spec.ts`.
+
+Playwright saves screenshots and traces for failed tests under `web/test-results/`. The files in `web/tests/ui` cover route rendering, desktop and mobile navigation, signed-out and member access, forms, previews, exports, and the concert refresh regression. Upload tests intercept the request locally and check the resized image and preview.
+
+### Run against temporary PostgreSQL
+
+After the UI test setup, run `npm run test:db` from `web` with Exograph and local PostgreSQL tools on your PATH. Leave ports 3199 and 19877 free. Run both suites sequentially with `npm test` from `web` because they share a frontend port. Shared form and session helpers live in `web/tests/support`.
+
+Playwright builds the temporary frontend once. Each database test, including retries, starts with a fresh `exo yolo` database loaded from a temporary SQL file and an empty email outbox. The fixture in `web/tests/database/fixtures.ts` manages this reset. Import `test` from that fixture in new database specs. To check isolation, run `npm run test:db -- --repeat-each=2`.
+
+The tests in `web/tests/database` exercise admin record creation, search, updates and deletion, member self-service, payments and expiry, public archives and artist pages, concert RSVPs, and subscription and notification workflows. YOLO removes each database before starting the next one and removes the last one at shutdown.
+
+### Test dates and data
+
+By default, each suite captures the current instant at startup. To reproduce a date, run `TEST_DATE=2026-12-31 npm test` from `web`. The override sets the reference time to noon in Los Angeles. The browser and temporary Next.js server use this instant while individual date tests can move both clocks. Authentication tokens use real time.
+
+The database suite reads fictional records from `web/tests/data`. The generator in `web/tests/database/seed.cjs` resolves dates, lineups and venues for ten previous seasons, the current year and next year. Each year has eight to ten concerts. One current-year concert is unpublished. Membership expiry and payment dates use day offsets. The test server writes generated SQL once per suite outside the repository and reuses it for each fresh database.
+
+The server runs in UTC, the organization uses Los Angeles time and the browser uses New York time. Tests select concerts on different weekdays and at different hours to check both special notices. Keep the database suite on one worker because tests share the frontend, clock and API port.
+
+The temporary frontend replaces Clerk with `web/tests/ui/clerk.jsx`. Each browser context starts as an admin unless the test selects a member or signed-out session. The database suite generates a fresh signing key per database and issues a new token on each session request. Exograph checks short-lived admin and member tokens against that key and applies the application's access rules. Signed-out requests carry no token. Tests check both browser redirects and API authorization.
+
+The database suite replaces the email transport in the temporary API copy with a local outbox. It checks generated messages, recipient lists and confirmation links. Live Clerk sign-in, SMTP delivery and remote file storage require separate integration checks. Neither suite needs real credentials.
+
 ## Deployment
 
 You can deploy the backend to any of the cloud providers by following instructions in [Exograph documentation](https://exograph.dev/docs/deployment).
