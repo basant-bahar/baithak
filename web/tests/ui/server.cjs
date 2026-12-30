@@ -56,6 +56,7 @@ Object.assign(process.env, {
 });
 
 async function start() {
+  await require("../support/artistImages.cjs").writeArtistImages(path.join(dir, "public"));
   if (database) {
     fs.writeFileSync(path.join(root, "seed.sql"), require("../database/sql.cjs").generateSQL());
     await freshDatabase();

@@ -1,3 +1,4 @@
+const { artistPhoto } = require("../support/artistImages.cjs");
 const { buildSchema, graphql } = require("graphql");
 const { operations } = require("../../persisted-query-manifest.json");
 const schema = buildSchema(require("node:fs").readFileSync("schema.graphql", "utf8"));
@@ -5,7 +6,7 @@ const { year } = require("../support/reference.cjs");
 const { id, createdConcertId } = require("./ids.json");
 const email = "admin@example.test";
 const venue = { id, name: "Lotus Hall", street: "1 Main St", city: "Palo Alto", state: "CA", zip: "94301", publish: true };
-const artist = { id, name: "Anita Rao", bio: "Vocalist", instruments: ["Voice"], publish: true };
+const artist = { id, name: "Anita Rao", photoUrl: artistPhoto("Anita Rao"), bio: "Vocalist", instruments: ["Voice"], publish: true };
 const authUser = { id, clerkId: "user_admin", firstName: "Anita", lastName: "Rao", email };
 const membership = { id, authUser, type: "Individual", expiry: `${year}-12-31`, payments: [] };
 authUser.membership = membership;

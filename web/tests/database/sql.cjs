@@ -1,3 +1,4 @@
+const { artistPhoto } = require("../support/artistImages.cjs");
 const { concerts, memberships } = require("./seed.cjs");
 const artists = require("../data/artists.json");
 const venues = require("../data/venues.json");
@@ -7,8 +8,8 @@ const stamp = ms => quote(new Date(ms).toISOString().slice(0, -1));
 function generateSQL() {
   const statements = [];
   for (const a of artists) {
-    statements.push(`INSERT INTO artists (name, instruments, publish)
-      VALUES (${quote(a.name)}, ARRAY[${quote(a.instrument)}], true);`);
+    statements.push(`INSERT INTO artists (name, instruments, photo_url, publish)
+      VALUES (${quote(a.name)}, ARRAY[${quote(a.instrument)}], ${quote(artistPhoto(a.name))}, true);`);
   }
   for (const v of venues) {
     statements.push(`INSERT INTO venues (name, street, city, state, zip, publish)

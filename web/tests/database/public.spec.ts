@@ -18,6 +18,7 @@ test("home shows the in-progress concert, artist details and membership link", a
   await main.getByRole("link", { name: "Anita Rao" }).click();
   await expect(page).toHaveURL(/\/artists\/[\da-f-]+$/);
   await expect(main.getByRole("heading", { name: "Anita Rao" })).toBeVisible();
+  await expect(main.getByRole("img", { name: "Artist photo" })).toHaveJSProperty("naturalWidth", 800);
   await page.goBack();
   await main.getByRole("link", { name: "Membership Page" }).click();
   await expect(page).toHaveURL("/memberships/info");
@@ -28,6 +29,9 @@ test("artist tabs filter by initial and open a matching artist", async ({ page }
   const main = page.getByRole("main");
   const artist = main.getByRole("link", { name: /Anita Rao/ });
   await expect(artist).toBeVisible();
+  const photo = artist.getByRole("img");
+  await expect(photo).toHaveAttribute("src", /artist-anita-rao\.png$/);
+  await expect(photo).toHaveJSProperty("naturalWidth", 800);
   await main.getByRole("link", { name: "CD", exact: true }).click();
   await expect(page).toHaveURL("/about/featured-artists/cd");
   await expect(artist).toHaveCount(0);
