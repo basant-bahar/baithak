@@ -9,11 +9,8 @@ import { graphql } from "__generated__";
 
 export default function Subscriptions() {
   const searchParams = useSearchParams();
-  const confirmationMessage =
-    "If this is a new subscription, you should receive a confirmation email. Please follow the instructions in it.";
   const [email, setEmail] = useState("");
-  const [subscribeSuccessful, setSubscribeSuccessful] = useState<boolean | undefined>();
-  const [unsubscribeSuccessful, setUnsubscribeSuccessful] = useState<boolean | undefined>();
+  const [requestReceived, setRequestReceived] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | undefined>();
   const [initiateSubscribeMutation] = useMutation(initiateSubscribe);
   const [initiateUnsubscriptionMutation] = useMutation(initiateUnsubscribe);
@@ -26,7 +23,7 @@ export default function Subscriptions() {
   const verifyFunc = isVerifySubscription ? verifySubscribe : verifyUnsubscribe;
   const showVerify = (isVerifySubscription || isVerifyUnsubscribe) && emailParam && codeParam;
 
-  const showEmailInput = !subscribeSuccessful && !unsubscribeSuccessful && !errorMessage && !action;
+  const showEmailInput = !requestReceived && !errorMessage && !action;
 
   const emailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setEmail(e.currentTarget.value);
@@ -38,7 +35,7 @@ export default function Subscriptions() {
         email,
       },
     });
-    result && result?.data?.initiateSubscribe === "OK" && setSubscribeSuccessful(true);
+    result && result?.data?.initiateSubscribe === "OK" && setRequestReceived(true);
   };
 
   const unsubscribe = async (e: React.MouseEvent<HTMLElement>) => {
@@ -47,14 +44,17 @@ export default function Subscriptions() {
         email: email,
       },
     });
-    result && result?.data?.initiateUnsubscribe === "OK" && setUnsubscribeSuccessful(true);
+    result && result?.data?.initiateUnsubscribe === "OK" && setRequestReceived(true);
   };
 
   return (
     <div className="main-container">
       <PageHeader title={"Mailing List"} />
-      {subscribeSuccessful && <div className="text-center">{confirmationMessage}</div>}
-      {unsubscribeSuccessful && <div className="text-center">{confirmationMessage}</div>}
+      {requestReceived && (
+        <div className="text-center">
+          We have received your request. Check your inbox for a confirmation link.
+        </div>
+      )}
       {errorMessage && <div className="text-center">{errorMessage}</div>}
       {showVerify && (
         <Verify

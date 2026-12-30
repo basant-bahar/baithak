@@ -1,4 +1,5 @@
 import { test } from "./fixtures";
+import { setSession } from "../support/session";
 import { submitMailingList } from "../support/forms";
 import { winterRecital, offsetDate, memberships } from "./seed.cjs";
 import { expect, type APIRequestContext } from "@playwright/test";
@@ -10,21 +11,47 @@ async function messages(request: APIRequestContext, recipient: string): Promise<
   return mail.filter(item => item.to === recipient);
 }
 
-test("mailing list confirmation links add and remove a subscriber", async ({ page, request }) => {
-  const email = "mailing@example.test";
-  for (const action of ["Subscribe", "Unsubscribe"]) {
-    await submitMailingList(page, action, email);
-    await expect(page.getByText(/receive a confirmation email/i)).toBeVisible();
-    const mail = (await messages(request, email)).at(-1)!;
-    const link = mail.message.match(/href="([^"]+)"/)![1].replaceAll("&amp;", "&");
-    expect(link).toContain("/subscriptions?action=" + action.toLowerCase());
-    await page.goto(link);
-    await expect(page.getByRole("main")).toContainText(action.toLowerCase() + "d!");
-    await page.goto("/admin/subscriptions");
-    const list = page.getByRole("main").getByRole("list");
-    await expect(list).toContainText("preview@example.test");
-    if (action === "Subscribe") await expect(list).toContainText(email);
-    else await expect(list).not.toContainText(email);
+test("unsubscribe shows the same response for subscribed and unknown addresses", async ({ page, request }) => {
+  await setSession(page, "signedOut");
+  for (const email of ["preview@example.test", "unknown@example.test"]) {
+    await submitMailingList(page, "Unsubscribe", email);
+    await expect(page.getByText("We’ve received your request. Check your inbox for a confirmation link.", { exact: true })).toBeVisible();
+  }
+  expect(await messages(request, "preview@example.test")).toHaveLength(1);
+  expect(await messages(request, "unknown@example.test")).toHaveLength(0);
+});
+
+test("signed-out recipient subscribes and unsubscribes through email links", async ({ page, browser, request, baseURL }) => {
+  const email = "mailing+reader@example.test";
+  await setSession(page, "signedOut");
+  const admin = await browser.newPage();
+  try {
+    for (const action of ["Subscribe", "Unsubscribe"]) {
+      await submitMailingList(page, action, email);
+      await expect(page.getByText("We’ve received your request. Check your inbox for a confirmation link.", { exact: true })).toBeVisible();
+      const mail = (await messages(request, email)).find(m => m.subject === action + " confirmation");
+      expect(mail).toBeDefined();
+
+      // Open the rendered email in a fresh tab, as a signed-out recipient would.
+      const inbox = await page.context().newPage();
+      await inbox.setContent(mail!.message);
+      const link = inbox.getByRole("link", { name: "here" });
+      const url = new URL((await link.getAttribute("href"))!);
+      expect(url.origin + url.pathname).toBe(baseURL + "/subscriptions");
+      expect(url.searchParams.get("action")).toBe(action.toLowerCase());
+      expect(url.searchParams.get("email")).toBe(email);
+      await link.click();
+      await expect(inbox.getByRole("main")).toContainText("You have been " + action.toLowerCase() + "d!");
+      await inbox.close();
+
+      await admin.goto("/admin/subscriptions");
+      const list = admin.getByRole("main").getByRole("list");
+      await expect(list).toContainText("preview@example.test");
+      if (action === "Subscribe") await expect(list).toContainText(email);
+      else await expect(list).not.toContainText(email);
+    }
+  } finally {
+    await admin.close();
   }
 });
 
