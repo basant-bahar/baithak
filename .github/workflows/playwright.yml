@@ -1,0 +1,81 @@
+name: Playwright tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      test_date:
+        description: "Optional reference date (YYYY-MM-DD, Los Angeles time)"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playwright-${{ github.event_name }}-${{ github.ref }}-${{ inputs.test_date }}
+  cancel-in-progress: true
+
+jobs:
+  playwright:
+    name: Playwright (${{ matrix.suite }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [ui, db]
+    defaults:
+      run:
+        working-directory: web
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install Exograph 0.26.1
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o exo.zip https://github.com/exograph/exograph/releases/download/v0.26.1/exograph-x86_64-unknown-linux-gnu.zip
+          echo "4be6e3a839a54f19af2bedae570abc8570b224d6f23c502234a6d923a4c0c7e3  exo.zip" | sha256sum -c -
+          unzip -q exo.zip exo exo-server -d exograph
+          echo "$RUNNER_TEMP/exograph" >> "$GITHUB_PATH"
+
+      - name: Enable PostgreSQL tools for temporary databases
+        if: matrix.suite == 'db'
+        run: |
+          pg_bin="$(pg_config --bindir)"
+          "$pg_bin/initdb" --version
+          echo "$pg_bin" >> "$GITHUB_PATH"
+
+      - name: Install dependencies and generate GraphQL client
+        run: |
+          npm ci
+          npm run create-schema
+          npm run generate
+
+      - name: Install Chromium and system dependencies
+        run: npx playwright install --with-deps chromium --only-shell
+
+      - name: Run Playwright tests
+        env:
+          TEST_DATE: ${{ inputs.test_date }}
+        run: npm run test:${{ matrix.suite }}
+
+      - name: Upload failure screenshots and traces
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-${{ matrix.suite }}-failures
+          path: web/test-results/
+          if-no-files-found: ignore
+          retention-days: 7

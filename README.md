@@ -84,6 +84,12 @@ For subsequent runs, use `npm run test:ui` from `web`. Regenerate the schema and
 
 Playwright saves screenshots and traces for failed tests under `web/test-results/`. The files in `web/tests/ui` cover route rendering, desktop and mobile navigation, signed-out and member access, forms, previews, exports, and the concert refresh regression. Upload tests intercept the request locally and check the resized image and preview.
 
+### GitHub Actions
+
+The **Playwright tests** workflow runs on pull requests and pushes to `main`. Each suite runs on its own Ubuntu runner. No application secrets or shared database are needed. Failed tests upload screenshots and traces for seven days.
+
+To reproduce a specific date, open **Actions → Playwright tests → Run workflow** and enter a date such as `2028-02-29`. Leave the date blank to use the current time.
+
 ### Run against temporary PostgreSQL
 
 After the UI test setup, run `npm run test:db` from `web` with Exograph and local PostgreSQL tools on your PATH. Leave ports 3199 and 19877 free. Run both suites sequentially with `npm test` from `web` because they share a frontend port. Shared form and session helpers live in `web/tests/support`.
