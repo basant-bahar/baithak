@@ -11,15 +11,20 @@ async function messages(request: APIRequestContext, recipient: string): Promise<
   return mail.filter(item => item.to === recipient);
 }
 
-test("unsubscribe shows the same response for subscribed and unknown addresses", async ({ page, request }) => {
-  await setSession(page, "signedOut");
-  for (const email of ["preview@example.test", "unknown@example.test"]) {
-    await submitMailingList(page, "Unsubscribe", email);
-    await expect(page.getByText("We have received your request. Check your inbox for a confirmation link.", { exact: true })).toBeVisible();
-  }
-  expect(await messages(request, "preview@example.test")).toHaveLength(1);
-  expect(await messages(request, "unknown@example.test")).toHaveLength(0);
-});
+for (const action of ["Subscribe", "Unsubscribe"]) {
+  test(`${action} shows the same response for subscribed and unknown addresses`, async ({ page, request }) => {
+    await setSession(page, "signedOut");
+    for (const email of ["preview@example.test", "unknown@example.test"]) {
+      await submitMailingList(page, action, email);
+      const message = action === "Subscribe"
+        ? "If this is a new subscription, you should receive a confirmation email. Please follow the instructions in it."
+        : "You should receive a confirmation email for your unsubscribe request. Please follow the instructions in it.";
+      await expect(page.getByText(message, { exact: true })).toBeVisible();
+    }
+    expect(await messages(request, "preview@example.test")).toHaveLength(action === "Unsubscribe" ? 1 : 0);
+    expect(await messages(request, "unknown@example.test")).toHaveLength(action === "Subscribe" ? 1 : 0);
+  });
+}
 
 test("signed-out recipient subscribes and unsubscribes through email links", async ({ page, browser, request, baseURL }) => {
   const email = "mailing+reader@example.test";
@@ -28,7 +33,7 @@ test("signed-out recipient subscribes and unsubscribes through email links", asy
   try {
     for (const action of ["Subscribe", "Unsubscribe"]) {
       await submitMailingList(page, action, email);
-      await expect(page.getByText("We have received your request. Check your inbox for a confirmation link.", { exact: true })).toBeVisible();
+      await expect(page.getByPlaceholder("Enter email address")).toBeHidden();
       const mail = (await messages(request, email)).find(m => m.subject === action + " confirmation");
       expect(mail).toBeDefined();
 

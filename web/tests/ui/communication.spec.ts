@@ -6,7 +6,7 @@ import { id } from "./ids.json";
 for (const action of ["Subscribe", "Unsubscribe"]) {
   test(`mailing list: ${action}`, async ({ page }) => {
     await submitMailingList(page, action, "listener@example.test");
-    await expect(page.getByText("We have received your request. Check your inbox for a confirmation link.", { exact: true })).toBeVisible();
+    await expect(page.getByText(action === "Subscribe" ? "If this is a new subscription" : "for your unsubscribe request")).toBeVisible();
   });
 }
 
