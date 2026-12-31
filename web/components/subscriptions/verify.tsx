@@ -30,5 +30,5 @@ export default function Verify(props: VerifyProps) {
     email && code && verify();
   }, [email, code, verifyMutation, setErrorMessage]);
 
-  return <>{verified && <div className="text-center">{`Your have been ${action}d!`}</div>}</>;
+  return <>{verified && <div className="text-center">{`You have been ${action}d!`}</div>}</>;
 }

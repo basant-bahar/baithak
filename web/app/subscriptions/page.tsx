@@ -9,11 +9,8 @@ import { graphql } from "__generated__";
 
 export default function Subscriptions() {
   const searchParams = useSearchParams();
-  const confirmationMessage =
-    "If this is a new subscription, you should receive a confirmation email. Please follow the instructions in it.";
   const [email, setEmail] = useState("");
-  const [subscribeSuccessful, setSubscribeSuccessful] = useState<boolean | undefined>();
-  const [unsubscribeSuccessful, setUnsubscribeSuccessful] = useState<boolean | undefined>();
+  const [requestedAction, setRequestedAction] = useState<"subscribe" | "unsubscribe">();
   const [errorMessage, setErrorMessage] = useState<string | undefined>();
   const [initiateSubscribeMutation] = useMutation(initiateSubscribe);
   const [initiateUnsubscriptionMutation] = useMutation(initiateUnsubscribe);
@@ -26,35 +23,35 @@ export default function Subscriptions() {
   const verifyFunc = isVerifySubscription ? verifySubscribe : verifyUnsubscribe;
   const showVerify = (isVerifySubscription || isVerifyUnsubscribe) && emailParam && codeParam;
 
-  const showEmailInput = !subscribeSuccessful && !unsubscribeSuccessful && !errorMessage && !action;
+  const showEmailInput = !requestedAction && !errorMessage && !action;
 
   const emailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setEmail(e.currentTarget.value);
   };
 
-  const subscribe = async (e: React.MouseEvent<HTMLElement>) => {
-    const result = await initiateSubscribeMutation({
-      variables: {
-        email,
-      },
-    });
-    result && result?.data?.initiateSubscribe === "OK" && setSubscribeSuccessful(true);
+  const subscribe = async () => {
+    const { data } = await initiateSubscribeMutation({ variables: { email } });
+    if (data?.initiateSubscribe === "OK") setRequestedAction("subscribe");
   };
 
-  const unsubscribe = async (e: React.MouseEvent<HTMLElement>) => {
-    const result = await initiateUnsubscriptionMutation({
-      variables: {
-        email: email,
-      },
-    });
-    result && result?.data?.initiateUnsubscribe === "OK" && setUnsubscribeSuccessful(true);
+  const unsubscribe = async () => {
+    const { data } = await initiateUnsubscriptionMutation({ variables: { email } });
+    if (data?.initiateUnsubscribe === "OK") setRequestedAction("unsubscribe");
   };
 
   return (
     <div className="main-container">
       <PageHeader title={"Mailing List"} />
-      {subscribeSuccessful && <div className="text-center">{confirmationMessage}</div>}
-      {unsubscribeSuccessful && <div className="text-center">{confirmationMessage}</div>}
+      {requestedAction === "subscribe" && (
+        <div className="text-center">
+          If this is a new subscription, you should receive a confirmation email. Please follow the instructions in it.
+        </div>
+      )}
+      {requestedAction === "unsubscribe" && (
+        <div className="text-center">
+          You should receive a confirmation email for your unsubscribe request. Please follow the instructions in it.
+        </div>
+      )}
       {errorMessage && <div className="text-center">{errorMessage}</div>}
       {showVerify && (
         <Verify
