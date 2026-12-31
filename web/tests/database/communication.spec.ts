@@ -15,7 +15,7 @@ test("unsubscribe shows the same response for subscribed and unknown addresses",
   await setSession(page, "signedOut");
   for (const email of ["preview@example.test", "unknown@example.test"]) {
     await submitMailingList(page, "Unsubscribe", email);
-    await expect(page.getByText("We’ve received your request. Check your inbox for a confirmation link.", { exact: true })).toBeVisible();
+    await expect(page.getByText("We have received your request. Check your inbox for a confirmation link.", { exact: true })).toBeVisible();
   }
   expect(await messages(request, "preview@example.test")).toHaveLength(1);
   expect(await messages(request, "unknown@example.test")).toHaveLength(0);
@@ -28,7 +28,7 @@ test("signed-out recipient subscribes and unsubscribes through email links", asy
   try {
     for (const action of ["Subscribe", "Unsubscribe"]) {
       await submitMailingList(page, action, email);
-      await expect(page.getByText("We’ve received your request. Check your inbox for a confirmation link.", { exact: true })).toBeVisible();
+      await expect(page.getByText("We have received your request. Check your inbox for a confirmation link.", { exact: true })).toBeVisible();
       const mail = (await messages(request, email)).find(m => m.subject === action + " confirmation");
       expect(mail).toBeDefined();
 
